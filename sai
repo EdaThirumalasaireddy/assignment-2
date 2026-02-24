@@ -1,0 +1,63 @@
+const express = require('express');
+const app = express();
+
+app.use(express.json());
+app.use(express.static(__dirname));
+
+let todos = [
+    { id: 1, title: "Study express", completed: false }
+];
+app.get('/favicon.ico', (req, res) => res.status(204));
+// Root route
+app.get('/', (req, res) => {
+    res.send('Server is running');
+});
+
+// Home route
+app.get('/home', (req, res) => {
+    res.send('Server is running on home');
+});
+
+// GET all todos
+app.get('/todos', (req, res) => {
+    res.json(todos);
+});
+
+// POST new todo
+app.post('/todos', (req, res) => {
+    const newTodo = {
+        id: todos.length + 1,
+        title: req.body.title,
+        completed: false
+    };
+
+    todos.push(newTodo);
+    res.json(newTodo);
+});
+
+// PUT update todo
+app.put('/todos/:id', (req, res) => {
+    const id = parseInt(req.params.id);
+    const todo = todos.find(t => t.id === id);
+
+    if (!todo) {
+        return res.send("Todo not found");
+    }
+
+    todo.title = req.body.title || todo.title;
+    todo.completed = req.body.completed !== undefined ? req.body.completed : todo.completed;
+
+    res.json(todo);
+});
+
+// DELETE todo
+app.delete('/todos/:id', (req, res) => {
+    const id = parseInt(req.params.id);
+    todos = todos.filter(t => t.id !== id);
+
+    res.send("Todo deleted");
+});
+
+app.listen(3000, () => {
+    console.log("Server is running at http://localhost:3000");
+});
